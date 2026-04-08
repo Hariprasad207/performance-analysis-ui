@@ -15,7 +15,7 @@ export default function TopTurnoverChart({ data }) {
   };
 
   return (
-    <div className="bg-white p-6 rounded-2xl shadow">
+    <div className="bg-white p-6 rounded-2xl shadow h-[450px]">
       <h2 className="text-xl font-semibold mb-4">Top 10 High Turnover Companies</h2>
       <Bar 
         data={chartData} 

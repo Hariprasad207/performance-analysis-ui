@@ -3,6 +3,7 @@ import { api } from '../../services/api';
 import ProfitByTypeChart from '../Dashboard/ProfitByTypeChart';
 import TopProfitChart from '../Dashboard/TopProfitChart';
 import TopTurnoverChart from '../Dashboard/TopTurnoverChart';
+import KPICards from '../Dashboard/KPICards';
 
 export default function DashboardPage() {
   const [dashboardData, setDashboardData] = useState(null);
@@ -13,10 +14,11 @@ export default function DashboardPage() {
     try {
       setLoading(true);
       const res = await api.getDashboard();
+      console.log("Dashboard Data:", res.data); // debug
       setDashboardData(res.data);
       setError(null);
     } catch (err) {
-      setError("No analysis data found.\nPlease upload a file and run Analysis first.");
+      setError("No analysis data found. Please upload a file and run Analysis first.");
       console.error(err);
     } finally {
       setLoading(false);
@@ -27,6 +29,7 @@ export default function DashboardPage() {
     fetchDashboard();
   }, []);
 
+  // 🔄 LOADING
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center text-xl text-gray-600">
@@ -35,6 +38,7 @@ export default function DashboardPage() {
     );
   }
 
+  // ❌ ERROR
   if (error) {
     return (
       <div className="min-h-screen flex items-center justify-center text-red-600 text-center px-6">
@@ -52,14 +56,20 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
+    <div className="bg-gray-50 py-8"> {/* ❌ removed min-h-screen */}
       <div className="max-w-7xl mx-auto px-6">
-        {/* Header */}
+
+        {/* HEADER */}
         <div className="flex justify-between items-center mb-8">
           <div>
-            <h1 className="text-4xl font-bold text-gray-900">Performance Analysis</h1>
-            <p className="text-gray-600 mt-1">Company-wise Profit, Turnover &amp; Insights</p>
+            <h1 className="text-4xl font-bold text-gray-900">
+              Performance Analysis
+            </h1>
+            <p className="text-gray-600 mt-1">
+              Company-wise Profit, Turnover & Insights
+            </p>
           </div>
+
           <button
             onClick={fetchDashboard}
             className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl flex items-center gap-2 font-medium"
@@ -68,20 +78,37 @@ export default function DashboardPage() {
           </button>
         </div>
 
-        {/* KPI Cards */}
-        <KPICards kpis={dashboardData.kpis} />
+        {/* KPI CARDS (safe render) */}
+        {dashboardData?.kpis && (
+          <KPICards kpis={dashboardData.kpis} />
+        )}
 
-        {/* Charts Section */}
+        {/* CHARTS */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-12">
-          <ProfitByTypeChart data={dashboardData.profit_by_company_type_chart} />
-          <TopProfitChart data={dashboardData.top_10_profit_chart} />
+
+          {/* Profit By Type */}
+          <div className="bg-white rounded-2xl shadow p-4 h-[400px]">
+            <ProfitByTypeChart
+              data={dashboardData?.profit_by_company_type_chart || []}
+            />
+          </div>
+
+          {/* Top Profit */}
+          <div className="bg-white rounded-2xl shadow p-4 h-[400px]">
+            <TopProfitChart
+              data={dashboardData?.top_10_profit_chart || []}
+            />
+          </div>
         </div>
 
-        <div className="mt-8">
-          <TopTurnoverChart data={dashboardData.top_10_turnover_chart} />
+        {/* Top Turnover */}
+        <div className="mt-8 bg-white rounded-2xl shadow p-4 h-[450px]">
+          <TopTurnoverChart
+            data={dashboardData?.top_10_turnover_chart || []}
+          />
         </div>
 
-        {/* Download Button - Prominent */}
+        {/* DOWNLOAD BUTTON */}
         <div className="mt-16 flex justify-center">
           <button
             onClick={api.downloadCSV}
@@ -91,9 +118,14 @@ export default function DashboardPage() {
           </button>
         </div>
 
-        <p className="text-center text-sm text-gray-500 mt-4">
-          Last updated: {new Date(dashboardData.kpis.generated_at).toLocaleString()}
-        </p>
+        {/* LAST UPDATED */}
+        {dashboardData?.kpis?.generated_at && (
+          <p className="text-center text-sm text-gray-500 mt-4">
+            Last updated:{" "}
+            {new Date(dashboardData.kpis.generated_at).toLocaleString()}
+          </p>
+        )}
+
       </div>
     </div>
   );

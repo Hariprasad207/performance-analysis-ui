@@ -16,8 +16,10 @@ export default function AnalysisPage() {
             const res = await api.getDashboard();
             setDashboardData(res.data);
             setError(null);
-        } catch (err) {
-            setError("No analysis data found.\nPlease upload a file first.");
+        } catch (error) {
+            console.error('Failed to load dashboard:', error);
+            const detail = error?.response?.data?.detail;
+            setError(detail || "No analysis data found.\nPlease upload a file first.");
         } finally {
             setLoading(false);
         }

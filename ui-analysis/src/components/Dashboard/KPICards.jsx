@@ -11,7 +11,7 @@ export default function KPICards({ kpis }) {
           {kpis.overall_average_profit_percent}%
         </p>
       </div>
-      <div className="bg-white p-6 rounded-2xl shadow text-center">
+      <div className="bg-white p-6 rounded-2xl shadow text-center h-[200px]">
         <p className="text-gray-500 text-sm">Total Turnover (INR)</p>
         <p className="text-5xl font-bold text-purple-600 mt-2">
           {(kpis.total_annual_turnover_inr / 1000000000).toFixed(0)} Cr

@@ -16,16 +16,19 @@ export default function Upload() {
 
     try {
       const res = await api.uploadFile(file);
+      await api.runAnalysis();
 
-      setMessage(` ${res.data.filename} uploaded successfully! (${res.data.rows_inserted} rows)`);
+      setMessage(` ${res.data.filename} uploaded successfully! (${res.data.rows_inserted} rows). Analysis generated.`);
 
-      // Auto redirect to Analysis Page after 1.2 seconds
+      // Auto redirect to Dashboard after 1.2 seconds
       setTimeout(() => {
-        navigate('/analysis');
+        navigate('/dashboard');
       }, 1200);
 
-    } catch (err) {
-      setMessage(' Upload failed. Please try again.');
+    } catch (error) {
+      console.error('Upload or analysis failed:', error);
+      const detail = error?.response?.data?.detail;
+      setMessage(detail ? ` ${detail}` : ' Upload/analysis failed. Please try again.');
     } finally {
       setUploading(false);
     }
@@ -47,7 +50,7 @@ export default function Upload() {
         disabled={uploading || !file}
         className="mt-8 w-full py-5 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white text-xl font-semibold rounded-2xl transition-all"
       >
-        {uploading ? 'Uploading...' : 'Upload & Go to Analysis'}
+        {uploading ? 'Uploading...' : 'Upload & Go to Dashboard'}
       </button>
 
       {message && (

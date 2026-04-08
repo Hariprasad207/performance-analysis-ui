@@ -11,6 +11,7 @@ function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/analysis" element={<AnalysisPage />} />
+        <Route path="/dashboard" element={<AnalysisPage />} />
       </Routes>
     </Router>
   );
