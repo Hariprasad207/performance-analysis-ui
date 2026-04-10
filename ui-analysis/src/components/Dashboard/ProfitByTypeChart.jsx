@@ -14,7 +14,7 @@ export default function ProfitByTypeChart({ data }) {
   };
 
   return (
-    <div className="bg-white p-6 rounded-2xl shadow">
+    <div className="bg-white p-6 rounded-2xl shadow h-[400px]">
       <h2 className="text-xl font-semibold mb-4">Profit % by Company Type</h2>
       <Pie data={chartData} options={{ responsive: true, maintainAspectRatio: false }} />
     </div>

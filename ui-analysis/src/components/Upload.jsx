@@ -15,17 +15,29 @@ export default function Upload() {
     setMessage('');
 
     try {
+      // 🔹 Step 1: Upload file
       const res = await api.uploadFile(file);
 
-      setMessage(` ${res.data.filename} uploaded successfully! (${res.data.rows_inserted} rows)`);
+      const upload_log_id = res.data.upload_log_id;
 
-      // Auto redirect to Analysis Page after 1.2 seconds
+      // 🔥 IMPORTANT: store ID
+      localStorage.setItem("upload_log_id", upload_log_id);
+
+      setMessage(`File uploaded successfully. Running analysis...`);
+
+      // 🔹 Step 2: Run analysis
+      await api.runAnalysis(upload_log_id);
+
+      setMessage(`Analysis completed. Redirecting to dashboard...`);
+
+      // 🔹 Step 3: Navigate
       setTimeout(() => {
-        navigate('/analysis');
+        navigate('/dashboard');
       }, 1200);
 
-    } catch (err) {
-      setMessage(' Upload failed. Please try again.');
+    } catch (error) {
+      console.error(error);
+      alert("Upload or Analysis failed");
     } finally {
       setUploading(false);
     }
@@ -33,7 +45,9 @@ export default function Upload() {
 
   return (
     <div className="max-w-xl mx-auto bg-white p-8 rounded-3xl shadow-xl">
-      <h2 className="text-3xl font-bold text-center mb-8">Upload Company Data</h2>
+      <h2 className="text-3xl font-bold text-center mb-8">
+        Upload Company Data
+      </h2>
 
       <input
         type="file"
@@ -47,7 +61,7 @@ export default function Upload() {
         disabled={uploading || !file}
         className="mt-8 w-full py-5 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white text-xl font-semibold rounded-2xl transition-all"
       >
-        {uploading ? 'Uploading...' : 'Upload & Go to Analysis'}
+        {uploading ? 'Processing...' : 'Upload & Run Analysis'}
       </button>
 
       {message && (
